@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070b16"><meta name="description" content="A clearer way to understand everyday things.">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>SHMJHO — Understand more. Worry less.</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+<div class="app-shell">
+<aside class="sidebar" id="sidebar">
+<a class="brand" href="#" aria-label="SHMJHO home"><span class="brand-mark"><span></span><span></span><span></span></span><span>SHMJHO<small>YOUR CLARITY SPACE</small></span></a>
+<div class="side-label">WORKSPACE</div>
+<button class="nav-item active" data-view="home"><i>⌂</i> Overview</button>
+<button class="nav-item" data-view="assistant"><i>✳</i> AI Assistant</button>
+<button class="nav-item" data-view="documents"><i>▤</i> Document Desk</button>
+<button class="nav-item" data-view="research"><i>⌕</i> Deep Research <span class="soon">BETA</span></button>
+<div class="side-label tools-label">QUICK TOOLS</div>
+<button class="nav-item" data-tool="translate"><i>文</i> Translate</button>
+<button class="nav-item" data-tool="study"><i>◈</i> Study Helper</button>
+<button class="nav-item" data-tool="verify"><i>✓</i> Verify a Message</button>
+<div class="sidebar-bottom"><div class="privacy-card"><span class="privacy-dot"></span><div><b>Your space, your control</b><small>Demo mode · No account needed</small></div></div><button class="nav-item" id="installBtn" hidden><i>↓</i> Install app</button><div class="profile-row"><div class="avatar">S</div><div><b>Guest space</b><small>Personal workspace</small></div><span class="guest-pill">GUEST</span></div></div>
+</aside>
+<main class="main">
+<header class="topbar"><button class="mobile-menu" id="menuBtn" aria-label="Open menu">☰</button><div class="breadcrumb">Workspace <span>/</span> <b id="crumb">Overview</b></div><div class="top-actions"><span class="status"><i></i> SYSTEM READY</span><button class="icon-btn" id="historyBtn" title="Recent activity">◷</button><button class="new-chat" id="newChat">＋ <span>New chat</span></button></div></header>
+<section class="view active-view" id="homeView">
+<div class="hero-copy"><div class="eyebrow"><span class="spark">✦</span> YOUR EVERYDAY CLARITY ASSISTANT</div><h1>Make the confusing<br><em>feel simple.</em></h1><p>Understand documents, messages, studies and everyday questions — without the overwhelm.</p></div>
+<div class="hero-grid">
+<div class="orb-panel glass"><div class="orb-caption"><span class="live-dot"></span> YOUR AI SPACE <span class="caption-right">READY TO HELP</span></div><div class="orb-wrap"><div class="orb-ring ring-one"></div><div class="orb-ring ring-two"></div><div class="orb-core"><div class="orb-inner"><span>✳</span></div></div><div class="orbit-dot"></div></div><div class="orb-title">Ask. Understand. Move forward.</div><div class="orb-subtitle">Start with anything on your mind.</div><button class="orb-cta" id="orbAsk">Start a conversation <span>↗</span></button><div class="orb-foot"><span>✧ Context-aware assistance</span><span>◉ Multilingual interface</span></div></div>
+<div class="ask-panel glass"><div class="panel-head"><div><span class="mini-kicker">LET'S GET CLARITY</span><h2>What can I help you with?</h2></div><span class="head-icon">✳</span></div><div class="input-wrap"><textarea id="homePrompt" rows="3" placeholder="Ask anything… e.g. Explain this electricity bill in simple words"></textarea><div class="input-tools"><span>↵ Enter to send</span><div><button class="tiny-tool" id="homeMic" title="Voice input">🎙</button><button class="send-btn" id="homeSend" aria-label="Send">➤</button></div></div></div><div class="suggestion-title">TRY ASKING</div><div class="prompt-list"><button class="prompt-chip" data-prompt="Explain a difficult topic in simple words">✧ Explain a topic</button><button class="prompt-chip" data-prompt="Help me understand this official notice">▤ Understand a notice</button><button class="prompt-chip" data-prompt="Is this message trustworthy? Help me check it">⌁ Check a message</button><button class="prompt-chip" data-prompt="Help me make a simple study plan">◈ Make a study plan</button></div></div>
+</div>
+<div class="section-heading"><div><span class="mini-kicker">BUILT FOR REAL LIFE</span><h2>One space. Many answers.</h2></div><span class="section-note">Choose a starting point <b>↘</b></span></div>
+<div class="tool-grid">
+<button class="tool-card glass" data-view="documents"><span class="tool-icon cyan">▤</span><span class="tool-arrow">↗</span><b>Document Desk</b><small>Make sense of bills, notices and forms.</small><span class="tool-tag">UPLOAD & UNDERSTAND</span></button>
+<button class="tool-card glass" data-tool="study"><span class="tool-icon violet">◈</span><span class="tool-arrow">↗</span><b>Study Helper</b><small>Break down tough concepts, step by step.</small><span class="tool-tag">LEARN WITH CLARITY</span></button>
+<button class="tool-card glass" data-tool="translate"><span class="tool-icon blue">文</span><span class="tool-arrow">↗</span><b>Language Bridge</b><small>Make language barriers feel smaller.</small><span class="tool-tag">UNDERSTAND EVERY WORD</span></button>
+<button class="tool-card glass" data-tool="verify"><span class="tool-icon green">✓</span><span class="tool-arrow">↗</span><b>Message Check</b><small>Spot warning signs in suspicious messages.</small><span class="tool-tag">PAUSE. CHECK. DECIDE.</span></button>
+</div>
+<div class="bottom-note"><span>✦</span> Built around one simple idea: understanding should be for everyone.</div>
+</section>
+<section class="view" id="assistantView"><div class="workspace-head"><div><div class="eyebrow">✦ CONVERSATION SPACE</div><h1>AI <em>Assistant</em></h1><p>Ask in your own words. Get a clear, structured explanation.</p></div><span class="beta-pill">DEMO MODE</span></div><div class="chat-layout glass"><div class="chat-messages" id="chatMessages"><div class="welcome-message"><div class="welcome-orb">✳</div><h2>Let's make it make sense.</h2><p>Share a question, a topic or something you want explained.</p><div class="chat-examples"><button data-chat="Explain compound interest with a simple example">Explain a concept</button><button data-chat="How can I identify a suspicious message?">Check a message</button><button data-chat="Help me understand a school topic">Help me study</button></div></div></div><div class="chat-compose"><textarea id="chatInput" rows="1" placeholder="Type your question here…"></textarea><button class="mic-btn" id="chatMic" title="Voice input">🎙</button><button class="send-btn" id="chatSend">➤</button></div><div class="demo-disclaimer">Demo assistant · No private information is sent anywhere.</div></div></section>
+<section class="view" id="documentsView"><div class="workspace-head"><div><div class="eyebrow">✦ DOCUMENT DESK</div><h1>Less paperwork.<br><em>More understanding.</em></h1><p>Bring a document into your workspace and prepare it for a plain-language explanation.</p></div><span class="beta-pill">LOCAL PREVIEW</span></div><div class="upload-panel glass"><div class="upload-symbol">▤</div><h2>Drop a document into your clarity space</h2><p>Choose a PDF, image or text file from your device.</p><label class="upload-button" for="fileInput">＋ Choose a file</label><input id="fileInput" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.doc,.docx"><small class="upload-hint">Files stay in this browser demo. Do not upload sensitive documents to an untrusted device.</small><div id="fileResult" class="file-result" hidden></div></div><div class="info-strip"><span>✧</span><div><b>What happens next?</b><p>This first version previews your selected file locally. AI extraction and document analysis will be added after a secure backend is connected.</p></div></div></section>
+<section class="view" id="researchView"><div class="workspace-head"><div><div class="eyebrow">✦ RESEARCH WORKSPACE</div><h1>Go beyond<br><em>the first answer.</em></h1><p>Organise a question for a deeper, source-backed research workflow.</p></div><span class="beta-pill">COMING NEXT</span></div><div class="research-card glass"><div class="research-icon">⌕</div><h2>What do you want to understand deeply?</h2><textarea id="researchPrompt" placeholder="Write a topic or question to research…"></textarea><button class="primary-btn" id="researchSave">Save research question ↗</button><p class="subtle">Live web research and source citations require the research service to be connected.</p><div id="researchResult"></div></div></section>
+</main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<div class="modal-backdrop" id="modal" hidden><div class="modal glass"><button class="modal-close" id="modalClose">×</button><span class="mini-kicker">QUICK TOOL</span><h2 id="modalTitle">Tool</h2><p id="modalDesc"></p><textarea id="toolInput" placeholder="Type or paste something here…"></textarea><button class="primary-btn" id="toolRun">Continue ↗</button><div id="toolOutput" class="tool-output"></div><small class="subtle">This is a local demo. Always verify important information with trusted sources.</small></div></div>
+<script src="app.js"></script>
+</body></html>
