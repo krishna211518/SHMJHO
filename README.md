@@ -76,3 +76,11 @@ The screen recording confirms a wider target feature set, including live-source 
 - Checks only an explicit simple-interest format: `SI: P=1000, R=5%, T=2 years, SI=100`.
 - Assumes annual percentage rate and time in years; verifies arithmetic only, not fees, compounding, product terms, risk, returns or whether a financial choice is suitable.
 - Unsupported finance claims remain unchecked. This is not financial advice.
+
+
+## Secure AI backend (rebuild branch)
+- Added a Node.js server with a server-side, OpenAI-compatible chat proxy at `/api/chat` and a health endpoint at `/api/health`.
+- Browser chat and the existing turn-taking speech interface now request answers from the backend; browser speech recognition and speech synthesis remain device/browser features, not full-duplex streaming.
+- Configure `AI_API_KEY` and `AI_MODEL` as private hosting environment variables. Optional `AI_BASE_URL` supports an OpenAI-compatible provider. Never commit a real key.
+- Includes input size/shape checks, a basic per-client request limit, request timeout, no chat-body logging, and safe provider error messages.
+- Added a Render Blueprint. The backend is not live until the branch is deployed and provider environment variables are configured. No AI provider credentials have been supplied or tested.
