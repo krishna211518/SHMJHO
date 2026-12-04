@@ -169,3 +169,8 @@ The recording shows the TFVE v6.5.0 mobile web interface. This inventory records
 | PRO subscriptions / entitlement | Not implemented |
 
 The current Claim Audit must be described as a **local review prototype**, not an equivalent of TFVE's claimed live audit engine. The next engineering phase should add real, testable domain-specific checks and a secure source-retrieval backend before enabling any “verified” verdict.
+
+
+## 8. Local chemistry checker scope
+
+The Claim Audit prototype includes a conservative chemical-equation atom counter. It supports simple neutral formulas with element symbols, integer subscripts, and parenthesized groups, then compares total atom counts on the left and right sides. It reports balanced, unbalanced, or not checked. It does not support ionic charges, hydrates, complex notation, or reaction feasibility. A matching atom count is not proof that a reaction is chemically valid. This remains a local deterministic check, not live research or expert review.
