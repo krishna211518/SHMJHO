@@ -83,5 +83,10 @@
 </div>
 <div class="toast" id="toast" role="status"></div>
 <div class="modal-backdrop" id="modal" hidden><div class="modal glass"><button class="modal-close" id="modalClose">×</button><span class="mini-kicker">QUICK TOOL</span><h2 id="modalTitle">Tool</h2><p id="modalDesc"></p><textarea id="toolInput" placeholder="Type or paste something here…"></textarea><button class="primary-btn" id="toolRun">Continue ↗</button><div id="toolOutput" class="tool-output"></div><small class="subtle">This is a local demo. Always verify important information with trusted sources.</small></div></div>
-<script src="app.js"></script><script src="trust-center.js"></script><script src="physics-checker.js"></script><script src="biology-checker.js"></script><script src="calendar-checker.js"></script><script src="finance-checker.js"></script><script src="audit-firewall.js"></script>
+<script>
+fetch('/api/health').then(r=>r.json()).then(s=>{
+ const status=document.querySelector('.status');
+ if(status){status.innerHTML=s.aiConfigured?'<i></i> AI SERVICE READY':'<i></i> AI SETUP REQUIRED';status.title=s.aiConfigured?'Server AI credentials detected':'Add private AI_API_KEY and AI_MODEL to hosting environment';}
+}).catch(()=>{});
+</script><script src="app.js"></script><script src="trust-center.js"></script><script src="physics-checker.js"></script><script src="biology-checker.js"></script><script src="calendar-checker.js"></script><script src="finance-checker.js"></script><script src="audit-firewall.js"></script>
 </body></html>
