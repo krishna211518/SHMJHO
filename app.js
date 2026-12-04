@@ -22,7 +22,7 @@ async function requestAssistantReply(query){
     return data.reply.trim();
   }catch(error){
     conversation.pop();
-    return 'AI connection issue: '+(error.message||'Please try again later.')+'\\n\\nYour message was not saved to a SAMJHO account.';
+    return 'AI connection issue: '+(error.message||'Please try again later.')+'\n\nYour message was not saved to a SAMJHO account.';
   }
 }
 async function sendChat(text){
