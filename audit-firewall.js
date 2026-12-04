@@ -57,8 +57,8 @@
     const match = claim.match(/(?:^|[^\w.])([0-9.()+*/\s-]{1,80})=([0-9.()+*/\s-]{1,80})(?:$|[^\w.])/);
     if (!match) return null;
     try {
-      const left = arithmeticValue(match[1].trim());
-      const right = arithmeticValue(match[2].trim());
+      const left = arithmeticValue(match[1].trim().replace(/[.,;:!?]+$/, ''));
+      const right = arithmeticValue(match[2].trim().replace(/[.,;:!?]+$/, ''));
       if (left === null || right === null) return null;
       const equal = Math.abs(left - right) <= 1e-9 * Math.max(1, Math.abs(left), Math.abs(right));
       return { equal, left, right, note: equal
