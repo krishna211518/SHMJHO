@@ -128,6 +128,11 @@
     } catch (_) { return { unsupported: true, note: 'NOT CHECKED — formula format is outside the supported simple neutral-formula parser (charges, hydrates and complex notation are not supported).' }; }
   };
 
+  const checkPhysicsFormula = (claim) => {
+    const checker = window.SAMJHOPhysicsChecker;
+    return checker && typeof checker.check === 'function' ? checker.check(claim) : null;
+  };
+
   const warningSignals = (s) => {
     const hits = [];
     if (/\b(always|never|all|none|everyone|guaranteed|100%|impossible)\b/i.test(s)) hits.push('Absolute wording needs careful qualification.');
@@ -141,6 +146,7 @@
     const signals = warningSignals(claim);
     const numericCheck = checkNumericEquation(claim);
     const chemistryCheck = domain === 'Chemistry' ? checkChemicalEquation(claim) : null;
+    const physicsCheck = domain === 'Physics' ? checkPhysicsFormula(claim) : null;
     const intro = style === 'easy' ? 'Simple view' : style === 'debate' ? 'Counter-view' : style === 'brief' ? 'Quick brief' : 'Forensic review';
     const counter = style === 'debate'
       ? 'What reliable evidence would challenge this claim? Are there exceptions or alternative explanations?'
@@ -151,11 +157,11 @@
       domain,
       sections: [
         [intro, claim],
-        ['Checks available here', chemistryCheck ? chemistryCheck.note : numericCheck ? numericCheck.note + ' This checks only a simple numeric equality, not the wider claim.' : 'No supported numeric equality or chemical equation check was detected. Local text inspection only; no external source or independent expert review was contacted.'],
+        ['Checks available here', chemistryCheck ? chemistryCheck.note : physicsCheck ? physicsCheck.note : numericCheck ? numericCheck.note + ' This checks only a simple numeric equality, not the wider claim.' : 'No supported numeric equality, Physics identity or chemical equation check was detected. Local text inspection only; no external source or independent expert review was contacted.'],
         ['Initial signals', signals.length ? signals.join(' ') : 'No obvious wording signal was detected. This is not evidence that the claim is correct.'],
         ['Source & quotation check', 'NOT RUN — a live source connection is not configured.'],
         ['Counter-examination', counter],
-        ['Current assessment', chemistryCheck && chemistryCheck.unsupported ? 'UNVERIFIED — chemical notation is outside the supported checker.' : chemistryCheck && !chemistryCheck.balanced ? 'ATOM COUNT MISMATCH — the equation is not balanced. This does not judge whether the reaction itself is valid.' : chemistryCheck && chemistryCheck.balanced ? 'ATOM COUNTS MATCH — equation is balanced by atom count only; the wider chemistry claim remains unverified.' : numericCheck && !numericCheck.equal ? 'NUMERIC MISMATCH DETECTED — this equation is arithmetically inconsistent. The wider claim remains unverified.' : 'UNVERIFIED — evidence is insufficient in this local prototype. Do not treat this as a true/false verdict.']
+        ['Current assessment', chemistryCheck && chemistryCheck.unsupported ? 'UNVERIFIED — chemical notation is outside the supported checker.' : chemistryCheck && !chemistryCheck.balanced ? 'ATOM COUNT MISMATCH — the equation is not balanced. This does not judge whether the reaction itself is valid.' : chemistryCheck && chemistryCheck.balanced ? 'ATOM COUNTS MATCH — equation is balanced by atom count only; the wider chemistry claim remains unverified.' : physicsCheck && !physicsCheck.supported ? 'UNVERIFIED — Physics formula is outside the supported identity checker.' : physicsCheck && physicsCheck.valid ? 'FORMULA STRUCTURE MATCH — supported speed/distance/time identity only; values, units and wider claim remain unverified.' : numericCheck && !numericCheck.equal ? 'NUMERIC MISMATCH DETECTED — this equation is arithmetically inconsistent. The wider claim remains unverified.' : 'UNVERIFIED — evidence is insufficient in this local prototype. Do not treat this as a true/false verdict.']
       ]
     };
   };
