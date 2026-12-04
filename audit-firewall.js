@@ -80,11 +80,11 @@
           if (formula[i] !== ')') throw new Error('unclosed group');
           i++;
           let digits = '';
-          while (/\\d/.test(formula[i] || '')) digits += formula[i++];
+          while (/\d/.test(formula[i] || '')) digits += formula[i++];
           const multiplier = digits ? Number(digits) : 1;
           Object.keys(inner).forEach(k => atoms[k] = (atoms[k] || 0) + inner[k] * multiplier);
         } else {
-          const match = formula.slice(i).match(/^([A-Z][a-z]?)(\\d*)/);
+          const match = formula.slice(i).match(/^([A-Z][a-z]?)(\d*)/);
           if (!match) throw new Error('unsupported formula');
           i += match[0].length;
           const count = match[2] ? Number(match[2]) : 1;
@@ -105,11 +105,11 @@
     const sides = claim.split(/(?:->|→|⇌|=)/);
     if (sides.length !== 2) return null;
     const parseSide = (side) => {
-      const parts = side.trim().split(/\\s*\\+\\s*/);
+      const parts = side.trim().split(/\s*\+\s*/);
       if (!parts.length || parts.length > 8) throw new Error('unsupported side');
       const total = {};
       parts.forEach(part => {
-        const m = part.trim().match(/^(\\d+)?([A-Z][A-Za-z0-9()]*)$/);
+        const m = part.trim().match(/^(\d+)?([A-Z][A-Za-z0-9()]*)$/);
         if (!m) throw new Error('unsupported species');
         const coefficient = m[1] ? Number(m[1]) : 1;
         if (!Number.isSafeInteger(coefficient) || coefficient < 1 || coefficient > 1000) throw new Error('invalid coefficient');
