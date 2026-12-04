@@ -66,6 +66,67 @@
         : 'MISMATCH: left side = ' + left + ', right side = ' + right + '. The numeric equality does not hold.' };
     } catch (_) { return null; }
   };
+
+  // Conservative neutral-formula parser for simple chemical equations.
+  // Supports element symbols, integer subscripts and parenthesized groups.
+  const parseFormula = (formula) => {
+    let i = 0;
+    const parseGroup = (nested) => {
+      const atoms = {};
+      while (i < formula.length && formula[i] !== ')') {
+        if (formula[i] === '(') {
+          i++;
+          const inner = parseGroup(true);
+          if (formula[i] !== ')') throw new Error('unclosed group');
+          i++;
+          let digits = '';
+          while (/\\d/.test(formula[i] || '')) digits += formula[i++];
+          const multiplier = digits ? Number(digits) : 1;
+          Object.keys(inner).forEach(k => atoms[k] = (atoms[k] || 0) + inner[k] * multiplier);
+        } else {
+          const match = formula.slice(i).match(/^([A-Z][a-z]?)(\\d*)/);
+          if (!match) throw new Error('unsupported formula');
+          i += match[0].length;
+          const count = match[2] ? Number(match[2]) : 1;
+          if (!Number.isSafeInteger(count) || count < 1) throw new Error('invalid subscript');
+          atoms[match[1]] = (atoms[match[1]] || 0) + count;
+        }
+      }
+      if (nested && !Object.keys(atoms).length) throw new Error('empty group');
+      return atoms;
+    };
+    const result = parseGroup(false);
+    if (i !== formula.length || !Object.keys(result).length) throw new Error('unsupported formula');
+    return result;
+  };
+  const checkChemicalEquation = (claim) => {
+    const arrow = claim.match(/(?:->|→|⇌|=)/);
+    if (!arrow) return null;
+    const sides = claim.split(/(?:->|→|⇌|=)/);
+    if (sides.length !== 2) return null;
+    const parseSide = (side) => {
+      const parts = side.trim().split(/\\s*\\+\\s*/);
+      if (!parts.length || parts.length > 8) throw new Error('unsupported side');
+      const total = {};
+      parts.forEach(part => {
+        const m = part.trim().match(/^(\\d+)?([A-Z][A-Za-z0-9()]*)$/);
+        if (!m) throw new Error('unsupported species');
+        const coefficient = m[1] ? Number(m[1]) : 1;
+        if (!Number.isSafeInteger(coefficient) || coefficient < 1 || coefficient > 1000) throw new Error('invalid coefficient');
+        const atoms = parseFormula(m[2]);
+        Object.keys(atoms).forEach(k => total[k] = (total[k] || 0) + atoms[k] * coefficient);
+      });
+      return total;
+    };
+    try {
+      const left = parseSide(sides[0]), right = parseSide(sides[1]);
+      const elements = [...new Set([...Object.keys(left), ...Object.keys(right)])].sort();
+      const balanced = elements.every(el => (left[el] || 0) === (right[el] || 0));
+      const detail = elements.map(el => el + ': ' + (left[el] || 0) + ' → ' + (right[el] || 0)).join(', ');
+      return { balanced, note: (balanced ? 'BALANCED: ' : 'UNBALANCED: ') + detail + '. Counts atoms only; it does not verify reaction chemistry or feasibility.' };
+    } catch (_) { return { unsupported: true, note: 'NOT CHECKED — formula format is outside the supported simple neutral-formula parser (charges, hydrates and complex notation are not supported).' }; }
+  };
+
   const warningSignals = (s) => {
     const hits = [];
     if (/\b(always|never|all|none|everyone|guaranteed|100%|impossible)\b/i.test(s)) hits.push('Absolute wording needs careful qualification.');
@@ -76,7 +137,9 @@
   };
   const reportFor = (claim, index, style) => {
     const domain = classify(claim);
-    const signals = warningSignals(claim);\n    const numericCheck = checkNumericEquation(claim);
+    const signals = warningSignals(claim);
+    const numericCheck = checkNumericEquation(claim);
+    const chemistryCheck = domain === 'Chemistry' ? checkChemicalEquation(claim) : null;
     const intro = style === 'easy' ? 'Simple view' : style === 'debate' ? 'Counter-view' : style === 'brief' ? 'Quick brief' : 'Forensic review';
     const counter = style === 'debate'
       ? 'What reliable evidence would challenge this claim? Are there exceptions or alternative explanations?'
@@ -87,11 +150,11 @@
       domain,
       sections: [
         [intro, claim],
-        ['Checks available here', numericCheck ? numericCheck.note + ' This checks only a simple numeric equality, not the wider claim.' : 'No supported numeric equality was detected. Local text inspection only; no external source or independent expert review was contacted.'],
+        ['Checks available here', chemistryCheck ? chemistryCheck.note : numericCheck ? numericCheck.note + ' This checks only a simple numeric equality, not the wider claim.' : 'No supported numeric equality or chemical equation check was detected. Local text inspection only; no external source or independent expert review was contacted.'],
         ['Initial signals', signals.length ? signals.join(' ') : 'No obvious wording signal was detected. This is not evidence that the claim is correct.'],
         ['Source & quotation check', 'NOT RUN — a live source connection is not configured.'],
         ['Counter-examination', counter],
-        ['Current assessment', numericCheck && !numericCheck.equal ? 'NUMERIC MISMATCH DETECTED — this equation is arithmetically inconsistent. The wider claim remains unverified.' : 'UNVERIFIED — evidence is insufficient in this local prototype. Do not treat this as a true/false verdict.']
+        ['Current assessment', chemistryCheck && chemistryCheck.unsupported ? 'UNVERIFIED — chemical notation is outside the supported checker.' : chemistryCheck && !chemistryCheck.balanced ? 'ATOM COUNT MISMATCH — the equation is not balanced. This does not judge whether the reaction itself is valid.' : chemistryCheck && chemistryCheck.balanced ? 'ATOM COUNTS MATCH — equation is balanced by atom count only; the wider chemistry claim remains unverified.' : numericCheck && !numericCheck.equal ? 'NUMERIC MISMATCH DETECTED — this equation is arithmetically inconsistent. The wider claim remains unverified.' : 'UNVERIFIED — evidence is insufficient in this local prototype. Do not treat this as a true/false verdict.']
       ]
     };
   };
