@@ -64,3 +64,9 @@ The screen recording confirms a wider target feature set, including live-source 
 - Added a narrow symbolic identity check for speed = distance / time, velocity = displacement / time, distance = speed × time, displacement = velocity × time, and the corresponding time rearrangements (including v=d/t notation).
 - Unsupported formula shapes are marked NOT CHECKED. This does not substitute values, validate units, solve general Physics problems, or verify the wider claim.
 - Added Node.js unit tests and wired them into the GitHub Actions syntax-check workflow. CI must pass before calling the tests successful.
+
+ 
+### Limited Biology and Calendar checkers
+- Biology: checks the standard DNA A–T / C–G pairing statement and a clearly labelled `DNA complement: SEQUENCE = COMPLEMENT` format. Other biology claims remain unchecked.
+- Calendar: checks ISO Gregorian dates written as `YYYY-MM-DD is Weekday` (or `falls on Weekday`), including invalid dates and weekday mismatches. Other date formats remain unchecked.
+- Automated unit tests cover supported, mismatched, invalid and unsupported cases. CI must pass before these are considered fully tested.
