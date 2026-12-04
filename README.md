@@ -34,7 +34,7 @@ This is a front-end prototype. It does not yet connect to a live AI model, live 
 - Auto-detect plus manual Math, Physics, Chemistry, Biology, Finance and Calendar labels.
 - Paragraph splitting (up to 20 text segments) and a structured six-part local review.
 - Quick sample prompts, 3,000-character input limit, local saved-review search and TXT dossier export.
-- Explicit status: local text inspection only. It does not run SymPy/science solvers, fetch live sources, verify quotations, call two AI models, or produce a reliable truth score.
+- Safe arithmetic equality check for simple numeric expressions using +, −, ×, ÷ and parentheses; detects mismatched sides without using eval. It does not validate units or the wider real-world claim.\n- Explicit status: local text inspection only. It does not run scientific proof engines, fetch live sources, verify quotations, call two AI models, or produce a reliable truth score.
 - Audit archive is stored in browser localStorage on the current device; it is not a secure cloud vault.
 
 ## TFVE parity status
