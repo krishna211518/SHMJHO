@@ -107,7 +107,8 @@ async function handleChat(req, res) {
     clearTimeout(timeout);
   }
 }
-const server = http.createServer(async (req, res) => {
+function createServer() {
+  return http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   if (req.method === 'GET' && url.pathname === '/api/health') return send(res, 200, { ok: true, aiConfigured: Boolean(process.env.AI_API_KEY && process.env.AI_MODEL) });
   if (req.method === 'POST' && url.pathname === '/api/chat') return handleChat(req, res);
@@ -130,4 +131,14 @@ const server = http.createServer(async (req, res) => {
     fs.createReadStream(file).pipe(res);
   });
 });
-server.listen(PORT, '0.0.0.0', () => process.stdout.write('SAMJHO server listening on ' + PORT + '\n'));
+}
+
+if (require.main === module) {
+  const server = createServer();
+  server.listen(PORT, '0.0.0.0', () => {
+    const address = server.address();
+    process.stdout.write('SAMJHO server listening on ' + (address && address.port || PORT) + '\n');
+  });
+}
+
+module.exports = { createServer };
