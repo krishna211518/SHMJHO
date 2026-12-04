@@ -23,3 +23,5 @@ jobs:
           node --check app.js
           node --check trust-center.js
           node --check audit-firewall.js
+          node --check physics-checker.js
+          node --test tests/*.test.js
