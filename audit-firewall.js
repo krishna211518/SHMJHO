@@ -94,7 +94,7 @@
     const save = { id: Date.now(), date: new Date().toISOString(), reports };
     try {
       const history = JSON.parse(localStorage.getItem('samjho-audit-archive') || '[]');
-      history.unshift(save); localStorage.setItem('samjho-audit-archive', JSON.stringify(history.slice(0, 30)));
+      history.unshift(save); localStorage.setItem('samjho-audit-archive', JSON.stringify(history.slice(0, 30))); $('#auditArchiveSearch').dispatchEvent(new Event('input'));
     } catch (_) {}
   });
   $('#auditClear').addEventListener('click', () => { input.value = ''; $('#auditCount').textContent = '0 / 3000'; $('#auditOutput').replaceChildren(); state.last = null; });
