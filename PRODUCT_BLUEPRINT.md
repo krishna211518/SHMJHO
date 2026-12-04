@@ -184,3 +184,10 @@ The assistant UI includes a browser voice-conversation preview. Where supported,
 ## 11. Limited Physics checker status
 
 The Claim Audit now includes a deliberately narrow symbolic identity checker for speed/velocity, distance/displacement, and time relationships. It recognises a small set of standard formula arrangements and returns NOT CHECKED for unsupported forms. It does not substitute numerical values, validate units, solve arbitrary Physics questions, or verify a complete claim. Unit tests are included under `tests/` and run in the GitHub Actions workflow; implementation status remains **implemented, CI pending** until a successful run is observed.
+
+
+## Limited Finance checker update
+- A narrow simple-interest arithmetic checker is integrated into Claim Audit.
+- It accepts only the explicit `SI: P=..., R=...%, T=... years, SI=...` structure; assumes annual rate and years.
+- It does not evaluate investment products, returns, risk, fees, taxes, compounding or suitability. Unsupported statements remain unverified.
+- Five Node unit tests cover match, mismatch, decimal inputs, unsupported claims and negative-value rejection.
