@@ -70,3 +70,9 @@ The screen recording confirms a wider target feature set, including live-source 
 - Biology: checks the standard DNA A–T / C–G pairing statement and a clearly labelled `DNA complement: SEQUENCE = COMPLEMENT` format. Other biology claims remain unchecked.
 - Calendar: checks ISO Gregorian dates written as `YYYY-MM-DD is Weekday` (or `falls on Weekday`), including invalid dates and weekday mismatches. Other date formats remain unchecked.
 - Automated unit tests cover supported, mismatched, invalid and unsupported cases. CI must pass before these are considered fully tested.
+
+
+### Limited Finance checker
+- Checks only an explicit simple-interest format: `SI: P=1000, R=5%, T=2 years, SI=100`.
+- Assumes annual percentage rate and time in years; verifies arithmetic only, not fees, compounding, product terms, risk, returns or whether a financial choice is suitable.
+- Unsupported finance claims remain unchecked. This is not financial advice.
