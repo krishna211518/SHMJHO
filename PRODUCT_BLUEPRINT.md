@@ -179,3 +179,8 @@ The Claim Audit prototype includes a conservative chemical-equation atom counter
 ## 9. Voice conversation
 
 The assistant UI includes a browser voice-conversation preview. Where supported, browser SpeechRecognition captures one utterance, the local assistant demo generates a response, SpeechSynthesis speaks it, and recognition resumes after speech ends to avoid listening to its own voice. A stop control cancels both. This is turn-taking browser speech, not a connected live AI voice model or full-duplex realtime conversation. A secure backend and realtime voice service are required before claiming live AI voice capability. Browser support and microphone permissions vary; validate on HTTPS across target devices.
+
+
+## 11. Limited Physics checker status
+
+The Claim Audit now includes a deliberately narrow symbolic identity checker for speed/velocity, distance/displacement, and time relationships. It recognises a small set of standard formula arrangements and returns NOT CHECKED for unsupported forms. It does not substitute numerical values, validate units, solve arbitrary Physics questions, or verify a complete claim. Unit tests are included under `tests/` and run in the GitHub Actions workflow; implementation status remains **implemented, CI pending** until a successful run is observed.
