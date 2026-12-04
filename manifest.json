@@ -1,7 +1,7 @@
 {
-  "name": "SHMJHO - Everyday Clarity Assistant",
-  "short_name": "SHMJHO",
-  "description": "Understand everyday things with clarity.",
+  "name": "SAMJHO - Everyday Clarity & Trust Assistant",
+  "short_name": "SAMJHO",
+  "description": "Understand everyday things, messages and claims with clarity.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
