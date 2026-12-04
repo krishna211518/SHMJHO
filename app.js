@@ -1,7 +1,7 @@
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const toast=(m)=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.classList.remove('show'),2600)};
-const views={home:$('#homeView'),assistant:$('#assistantView'),documents:$('#documentsView'),research:$('#researchView'),trust:$('#trustView')};
-function showView(name){Object.values(views).forEach(v=>v.classList.remove('active-view'));(views[name]||views.home).classList.add('active-view');$$('.nav-item[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));$('#crumb').textContent=({home:'Overview',assistant:'AI Assistant',documents:'Document Desk',research:'Deep Research',trust:'Trust & Safety'})[name]||'Overview';$('#sidebar').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'});}
+const views={home:$('#homeView'),assistant:$('#assistantView'),documents:$('#documentsView'),research:$('#researchView'),audit:$('#auditView'),trust:$('#trustView')};
+function showView(name){Object.values(views).forEach(v=>v.classList.remove('active-view'));(views[name]||views.home).classList.add('active-view');$$('.nav-item[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));$('#crumb').textContent=({home:'Overview',assistant:'AI Assistant',documents:'Document Desk',research:'Deep Research',audit:'Claim Audit',trust:'Trust & Safety'})[name]||'Overview';$('#sidebar').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'});}
 $$('[data-view]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
 $('#menuBtn').addEventListener('click',()=>$('#sidebar').classList.toggle('open'));
 $('#orbAsk').addEventListener('click',()=>showView('assistant'));
