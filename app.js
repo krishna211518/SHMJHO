@@ -29,6 +29,72 @@ $('#researchSave').addEventListener('click',()=>{const q=$('#researchPrompt').va
 function voiceInto(target){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast('Voice input is not supported in this browser. Try Chrome.');return;}const r=new SR();r.lang='en-IN';r.interimResults=false;r.onresult=e=>{target.value+=(target.value?' ':'')+e.results[0][0].transcript;target.focus()};r.onerror=()=>toast('Voice input could not start. Check microphone permission.');r.start();toast('Listening… speak now.');}
 $('#homeMic').addEventListener('click',()=>voiceInto($('#homePrompt')));
 $('#chatMic').addEventListener('click',()=>voiceInto($('#chatInput')));
+
+const voiceState={active:false,recognition:null,speaking:false,restartTimer:null};
+function setVoiceStatus(message){const el=$('#voiceStatus');if(el)el.textContent=message;}
+function stopVoiceChat(){
+  voiceState.active=false;
+  if(voiceState.restartTimer)clearTimeout(voiceState.restartTimer);
+  if(voiceState.recognition){voiceState.recognition.onend=null;try{voiceState.recognition.stop()}catch(_){}voiceState.recognition=null;}
+  if('speechSynthesis'in window)window.speechSynthesis.cancel();
+  voiceState.speaking=false;
+  const btn=$('#voiceToggle');btn.textContent='🎙 Start voice chat';btn.setAttribute('aria-pressed','false');
+  setVoiceStatus('Voice mode off');
+}
+function speakVoiceReply(message){
+  if(!voiceState.active||!('speechSynthesis'in window)){if(voiceState.active)startVoiceListening();return;}
+  const utterance=new SpeechSynthesisUtterance(message);
+  utterance.lang='hi-IN';utterance.rate=1;utterance.pitch=1;
+  voiceState.speaking=true;setVoiceStatus('SAMJHO is speaking…');
+  utterance.onend=()=>{voiceState.speaking=false;if(voiceState.active)startVoiceListening();};
+  utterance.onerror=()=>{voiceState.speaking=false;if(voiceState.active)startVoiceListening();};
+  window.speechSynthesis.speak(utterance);
+}
+function startVoiceListening(){
+  if(!voiceState.active||voiceState.speaking)return;
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){setVoiceStatus('Speech recognition unavailable in this browser.');stopVoiceChat();return;}
+  const recognition=new SR();voiceState.recognition=recognition;
+  recognition.lang='hi-IN';recognition.continuous=false;recognition.interimResults=true;
+  let finalText='';
+  recognition.onstart=()=>setVoiceStatus('Listening… ab bolo');
+  recognition.onresult=e=>{
+    let interim='';
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      const part=e.results[i][0].transcript;
+      if(e.results[i].isFinal)finalText+=part+' ';else interim+=part;
+    }
+    if(interim)setVoiceStatus('Sun raha hoon: '+interim);
+  };
+  recognition.onerror=e=>{
+    if(e.error==='not-allowed'||e.error==='service-not-allowed'){setVoiceStatus('Microphone permission allow karo.');stopVoiceChat();}
+    else if(e.error!=='no-speech'&&voiceState.active)setVoiceStatus('Voice input issue: '+e.error);
+  };
+  recognition.onend=()=>{
+    if(voiceState.recognition===recognition)voiceState.recognition=null;
+    const query=finalText.trim();
+    if(!voiceState.active)return;
+    if(query){
+      addMessage(query,'user');
+      const answer=demoReply(query);addMessage(answer,'assistant');
+      speakVoiceReply(answer);
+    }else if(voiceState.active){
+      voiceState.restartTimer=setTimeout(startVoiceListening,350);
+    }
+  };
+  try{recognition.start();}catch(_){if(voiceState.active)voiceState.restartTimer=setTimeout(startVoiceListening,700);}
+}
+$('#voiceToggle').addEventListener('click',()=>{
+  if(voiceState.active){stopVoiceChat();return;}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR||!('speechSynthesis'in window)){toast('Is browser mein complete voice chat support nahi hai. Chrome try karo.');return;}
+  voiceState.active=true;
+  const btn=$('#voiceToggle');btn.textContent='■ Stop voice chat';btn.setAttribute('aria-pressed','true');
+  setVoiceStatus('Connecting microphone…');
+  startVoiceListening();
+});
+window.addEventListener('pagehide',stopVoiceChat);
+
 let deferredPrompt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;$('#installBtn').hidden=false;});
 $('#installBtn').addEventListener('click',async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;$('#installBtn').hidden=true;});
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
