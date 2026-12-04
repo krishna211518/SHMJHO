@@ -20,6 +20,7 @@ jobs:
           node-version: 22
       - name: Check JavaScript syntax
         run: |
+          node --check server.js
           node --check app.js
           node --check trust-center.js
           node --check audit-firewall.js
