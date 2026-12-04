@@ -17,8 +17,8 @@
   };
   // Safe arithmetic parser: supports only numbers, + - * / and parentheses; never evals input.
   const arithmeticValue = (source) => {
-    const tokens = source.match(/\\d+(?:\\.\\d+)?|[()+*/-]/g);
-    if (!tokens || tokens.join('') !== source.replace(/\\s+/g, '')) return null;
+    const tokens = source.match(/\d+(?:\.\d+)?|[()+*/-]/g);
+    if (!tokens || tokens.join('') !== source.replace(/\s+/g, '')) return null;
     let pos = 0;
     const expr = () => {
       let value = term();
@@ -46,7 +46,7 @@
         return value;
       }
       const token = tokens[pos++];
-      if (!token || !/^\\d+(?:\\.\\d+)?$/.test(token)) throw new Error('invalid number');
+      if (!token || !/^\d+(?:\.\d+)?$/.test(token)) throw new Error('invalid number');
       return Number(token);
     };
     const value = expr();
@@ -54,7 +54,7 @@
     return value;
   };
   const checkNumericEquation = (claim) => {
-    const match = claim.match(/(?:^|[^\\w.])([0-9.()+*/\\s-]{1,80})=([0-9.()+*/\\s-]{1,80})(?:$|[^\\w.])/);
+    const match = claim.match(/(?:^|[^\w.])([0-9.()+*/\s-]{1,80})=([0-9.()+*/\s-]{1,80})(?:$|[^\w.])/);
     if (!match) return null;
     try {
       const left = arithmeticValue(match[1].trim());
