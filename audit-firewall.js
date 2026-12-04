@@ -10,6 +10,7 @@
     if (/\b(₹|rs\.?|rupees?|interest|loan|tax|gst|bank|finance|profit|loss)\b/.test(t)) return 'Finance / numbers';
     if (/\b(force|energy|speed|velocity|mass|gravity|voltage|current|physics)\b/.test(t)) return 'Physics';
     if (/\b(element|atom|molecule|chemical|reaction|acid|base|chemistry)\b/.test(t)) return 'Chemistry';
+    if (/(?:->|→|⇌)/.test(s) && /[A-Z][a-z]?\d*/.test(s)) return 'Chemistry';
     if (/\b(cell|gene|dna|protein|species|organism|biology|disease)\b/.test(t)) return 'Biology';
     if (/\b(date|day|month|year|calendar|weekday)\b/.test(t)) return 'Calendar';
     if (/\d/.test(t) && /[=+*/-]/.test(t)) return 'Math / calculation';
