@@ -9,7 +9,30 @@ $('#newChat').addEventListener('click',()=>{showView('assistant');$('#chatMessag
 $('#historyBtn').addEventListener('click',()=>toast('Chat history will be available when local history is added.'));
 function addMessage(text,who){const box=$('#chatMessages');const welcome=box.querySelector('.welcome-message');if(welcome)welcome.remove();const el=document.createElement('div');el.className='message '+who;el.textContent=text;box.append(el);box.scrollTop=box.scrollHeight;}
 function demoReply(q){const s=q.toLowerCase();if(/scam|suspicious|trust|message|otp|link|fraud/.test(s))return 'Let’s check it carefully.\n\n• Be cautious of urgent threats or prizes that demand quick action.\n• Never share an OTP, password or banking PIN.\n• Check the sender using an official website or app — not the link in the message.\n• Unexpected links and requests for payment are warning signs.\n\nI can help assess the wording, but this demo cannot verify a sender or link in real time. Don’t paste private details.';if(/study|homework|school|topic|explain|concept|interest|science|math/.test(s))return 'Let’s break it into smaller parts.\n\n1. Start with the main idea — what is it about?\n2. Connect it to a simple everyday example.\n3. Learn the important terms one by one.\n4. Try explaining it in your own words.\n\nThis is a demo response. Once the secure AI service is connected, I’ll be able to explain your exact topic and adapt the detail to your level.';if(/bill|notice|document|form|electricity/.test(s))return 'I can help you understand it in plain language.\n\nFor now, this version does not read document contents with AI. You can open Document Desk to select a file locally. Avoid sharing account numbers, addresses, or other sensitive details.\n\nA future secure document reader will summarise key points, dates, amounts and next steps.';if(/translate|meaning|hindi|english/.test(s))return 'I can help prepare a translation. Please include the text and tell me the target language. This demo does not yet use a live translation engine, so verify important legal or official translations.';return 'Thanks for asking. I’m currently running in demo mode, so I can show the workflow but can’t generate a live AI answer yet.\n\nThe secure AI connection is a next step. For now, try the Study Helper, Document Desk or Message Check to explore the interface.';}
-function sendChat(text){const q=(text||'').trim();if(!q)return;addMessage(q,'user');$('#chatInput').value='';setTimeout(()=>addMessage(demoReply(q),'assistant'),350);}
+const conversation=[];
+async function requestAssistantReply(query){
+  conversation.push({role:'user',content:query});
+  const context=conversation.slice(-12);
+  try{
+    const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:context})});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(data.error||'AI service is not available right now.');
+    if(typeof data.reply!=='string'||!data.reply.trim())throw new Error('AI returned an empty response.');
+    conversation.push({role:'assistant',content:data.reply});
+    return data.reply.trim();
+  }catch(error){
+    conversation.pop();
+    return 'AI connection issue: '+(error.message||'Please try again later.')+'\\n\\nYour message was not saved to a SAMJHO account.';
+  }
+}
+async function sendChat(text){
+  const q=(text||'').trim();if(!q)return;
+  addMessage(q,'user');$('#chatInput').value='';
+  const pending=document.createElement('div');pending.className='message assistant';pending.textContent='SAMJHO is thinking…';pending.setAttribute('aria-live','polite');$('#chatMessages').append(pending);
+  const answer=await requestAssistantReply(q);
+  pending.textContent=answer;
+  $('#chatMessages').scrollTop=$('#chatMessages').scrollHeight;
+}
 $('#chatSend').addEventListener('click',()=>sendChat($('#chatInput').value));
 $('#chatInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat(e.target.value)}});
 $$('[data-chat]').forEach(b=>b.addEventListener('click',()=>sendChat(b.dataset.chat)));
@@ -76,8 +99,12 @@ function startVoiceListening(){
     if(!voiceState.active)return;
     if(query){
       addMessage(query,'user');
-      const answer=demoReply(query);addMessage(answer,'assistant');
-      speakVoiceReply(answer);
+      setVoiceStatus('SAMJHO is thinking…');
+      requestAssistantReply(query).then(answer=>{
+        if(!voiceState.active)return;
+        addMessage(answer,'assistant');
+        speakVoiceReply(answer);
+      });
     }else if(voiceState.active){
       voiceState.restartTimer=setTimeout(startVoiceListening,350);
     }
