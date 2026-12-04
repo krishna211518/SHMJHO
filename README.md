@@ -46,3 +46,10 @@ The screen recording confirms a wider target feature set, including live-source 
 - Parses simple neutral chemical formulas with element symbols, integer subscripts and parenthesized groups.
 - Compares atom counts on both sides of a reaction equation and reports balanced, unbalanced, or not checked.
 - Does not support ionic charges, hydrates, complex notation, or validate whether a reaction is chemically feasible.
+
+
+## Voice conversation preview
+- Assistant includes a browser-based, turn-taking voice mode using SpeechRecognition and SpeechSynthesis where supported.
+- It listens for one utterance, displays the transcript, speaks the current assistant response, then listens again. Stop control cancels listening and speech.
+- Current responses still come from the local demo reply function. This is not a live AI voice model or low-latency full-duplex conversation. A secure backend/realtime voice service is still required for that release.
+- Browser support and microphone permission vary; test on supported Chrome versions over HTTPS.
