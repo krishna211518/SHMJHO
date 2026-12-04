@@ -148,3 +148,24 @@ The recording shows the TFVE v6.5.0 mobile web interface. This inventory records
 4. Every score must include its calculation/meaning and limitations; avoid false precision.
 5. Do not copy TFVE branding, proprietary text, or visual assets. Recreate the useful workflows in SAMJHO's own Liquid Glass design.
 6. The video does not show enough of the full site to claim that every TFVE feature has been captured. Additional screens or source code are needed for exhaustive parity.
+
+
+## 10. First implementation status after the recording
+
+| Feature | Status on `rebuild/samjho-v1` |
+|---|---|
+| Claim Audit navigation and responsive workspace | Implemented in prototype; browser/device QA still required |
+| Forensic / Easy / Debate / Brief styles | Implemented as local report framing |
+| Domain selector and sample prompts | Implemented as local labels and examples; not domain-specific proof engines |
+| Paragraph-to-claim splitting | Implemented, capped at 20 segments |
+| Six-part structured review | Implemented as a transparent local review template |
+| Saved audit archive | Implemented with device-local browser storage |
+| TXT dossier export | Implemented |
+| Live source / DOI / arXiv verification | Not implemented; backend/search integration required |
+| Deterministic STEM proof engines | Not implemented; must be built and tested per domain |
+| Independent dual-AI review / V2 | Not implemented |
+| Interactive 3D Neural Prism | Decorative visual placeholder only; real interaction is pending |
+| Secure email-linked Vault and recovery | Not implemented; requires secure backend and security review |
+| PRO subscriptions / entitlement | Not implemented |
+
+The current Claim Audit must be described as a **local review prototype**, not an equivalent of TFVE's claimed live audit engine. The next engineering phase should add real, testable domain-specific checks and a secure source-retrieval backend before enabling any “verified” verdict.
