@@ -58,3 +58,9 @@ The screen recording confirms a wider target feature set, including live-source 
 ## QA plan
 - Added `QA_TEST_PLAN.md` with manual regression cases for arithmetic, chemistry, manual domain overrides, archive/export, and browser voice preview.
 - Fixed a manual-domain selection issue so selecting Chemistry explicitly invokes the chemistry checker even when the claim text does not contain chemistry keywords. This change is committed but still requires browser QA.
+
+
+### Limited Physics formula checker
+- Added a narrow symbolic identity check for speed = distance / time, velocity = displacement / time, distance = speed × time, displacement = velocity × time, and the corresponding time rearrangements (including v=d/t notation).
+- Unsupported formula shapes are marked NOT CHECKED. This does not substitute values, validate units, solve general Physics problems, or verify the wider claim.
+- Added Node.js unit tests and wired them into the GitHub Actions syntax-check workflow. CI must pass before calling the tests successful.
