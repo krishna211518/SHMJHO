@@ -1,0 +1,13 @@
+{
+  "name": "samjho",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SAMJHO clarity assistant with a secure AI proxy",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js && node --check app.js && node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
