@@ -191,3 +191,11 @@ The Claim Audit now includes a deliberately narrow symbolic identity checker for
 - It accepts only the explicit `SI: P=..., R=...%, T=... years, SI=...` structure; assumes annual rate and years.
 - It does not evaluate investment products, returns, risk, fees, taxes, compounding or suitability. Unsupported statements remain unverified.
 - Five Node unit tests cover match, mismatch, decimal inputs, unsupported claims and negative-value rejection.
+
+
+## Release 2 — Secure AI backend foundation (implemented on rebuild branch)
+- Added a Node.js server-side proxy for an OpenAI-compatible chat-completions API.
+- Added request validation, bounded payloads, timeout handling, basic rate limiting, no request-body logging, and a health endpoint.
+- Browser text chat and turn-taking voice now use the server endpoint. Speech input/output still depends on browser speech APIs; this is not realtime full-duplex voice.
+- Deployment requires a hosting environment with private `AI_API_KEY` and `AI_MODEL` values, and optionally `AI_BASE_URL`. No provider key is stored in the repository.
+- Deployment and real-provider verification remain pending; do not show AI as live until configured and tested.
