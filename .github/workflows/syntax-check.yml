@@ -24,4 +24,6 @@ jobs:
           node --check trust-center.js
           node --check audit-firewall.js
           node --check physics-checker.js
+          node --check biology-checker.js
+          node --check calendar-checker.js
           node --test tests/*.test.js
