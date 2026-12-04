@@ -53,3 +53,8 @@ The screen recording confirms a wider target feature set, including live-source 
 - It listens for one utterance, displays the transcript, speaks the current assistant response, then listens again. Stop control cancels listening and speech.
 - Current responses still come from the local demo reply function. This is not a live AI voice model or low-latency full-duplex conversation. A secure backend/realtime voice service is still required for that release.
 - Browser support and microphone permission vary; test on supported Chrome versions over HTTPS.
+
+
+## QA plan
+- Added `QA_TEST_PLAN.md` with manual regression cases for arithmetic, chemistry, manual domain overrides, archive/export, and browser voice preview.
+- Fixed a manual-domain selection issue so selecting Chemistry explicitly invokes the chemistry checker even when the claim text does not contain chemistry keywords. This change is committed but still requires browser QA.
