@@ -26,4 +26,5 @@ jobs:
           node --check physics-checker.js
           node --check biology-checker.js
           node --check calendar-checker.js
+          node --check finance-checker.js
           node --test tests/*.test.js
