@@ -16,6 +16,7 @@
 <button class="nav-item" data-view="assistant"><i>✳</i> AI Assistant</button>
 <button class="nav-item" data-view="documents"><i>▤</i> Document Desk</button>
 <button class="nav-item" data-view="research"><i>⌕</i> Deep Research <span class="soon">BETA</span></button>
+<button class="nav-item" data-view="audit"><i>◇</i> Claim Audit <span class="soon">NEW</span></button>
 <div class="side-label tools-label">QUICK TOOLS</div>
 <button class="nav-item" data-tool="translate"><i>文</i> Translate</button>
 <button class="nav-item" data-tool="study"><i>◈</i> Study Helper</button>
@@ -43,7 +44,32 @@
 <section class="view" id="documentsView"><div class="workspace-head"><div><div class="eyebrow">✦ DOCUMENT DESK</div><h1>Less paperwork.<br><em>More understanding.</em></h1><p>Bring a document into your workspace and prepare it for a plain-language explanation.</p></div><span class="beta-pill">LOCAL PREVIEW</span></div><div class="upload-panel glass"><div class="upload-symbol">▤</div><h2>Drop a document into your clarity space</h2><p>Choose a PDF, image or text file from your device.</p><label class="upload-button" for="fileInput">＋ Choose a file</label><input id="fileInput" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.doc,.docx"><small class="upload-hint">Files stay in this browser demo. Do not upload sensitive documents to an untrusted device.</small><div id="fileResult" class="file-result" hidden></div></div><div class="info-strip"><span>✧</span><div><b>What happens next?</b><p>This first version previews your selected file locally. AI extraction and document analysis will be added after a secure backend is connected.</p></div></div></section>
 <section class="view" id="researchView"><div class="workspace-head"><div><div class="eyebrow">✦ RESEARCH WORKSPACE</div><h1>Go beyond<br><em>the first answer.</em></h1><p>Organise a question for a deeper, source-backed research workflow.</p></div><span class="beta-pill">COMING NEXT</span></div><div class="research-card glass"><div class="research-icon">⌕</div><h2>What do you want to understand deeply?</h2><textarea id="researchPrompt" placeholder="Write a topic or question to research…"></textarea><button class="primary-btn" id="researchSave">Save research question ↗</button><p class="subtle">Live web research and source citations require the research service to be connected.</p><div id="researchResult"></div></div></section>
 
-<section class="view" id="trustView">
+
+<section class="view" id="auditView">
+<div class="workspace-head"><div><div class="eyebrow">✦ CLAIM REVIEW WORKSPACE</div><h1>Adversarial <em>Claim Audit.</em></h1><p>Break a paragraph into claims, inspect the evidence gaps and export a structured review.</p></div><span class="beta-pill">LOCAL REVIEW · V1</span></div>
+<div class="audit-layout">
+<div class="audit-main glass">
+<div class="trust-card-head"><div><span class="mini-kicker">INSTANT CLAIM REVIEW</span><h2>What should we examine?</h2></div><span class="trust-icon">◇</span></div>
+<label class="trust-label" for="auditInput">Paste a claim, paragraph, citation or AI answer</label>
+<textarea id="auditInput" maxlength="3000" placeholder="Paste a claim or paragraph here. Remove personal information first…"></textarea>
+<div class="audit-meta"><span id="auditCount">0 / 3000</span><span>Up to 20 claims per review</span></div>
+<div class="audit-control-label">REVIEW STYLE</div>
+<div class="audit-chips"><button class="selected" data-audit-style="forensic">Forensic</button><button data-audit-style="easy">Easy</button><button data-audit-style="debate">Debate</button><button data-audit-style="brief">Brief</button></div>
+<div class="audit-control-label">DOMAIN</div>
+<div class="audit-chips"><button class="selected" data-audit-domain="auto">Auto detect</button><button data-audit-domain="Math / calculation">Math</button><button data-audit-domain="Physics">Physics</button><button data-audit-domain="Chemistry">Chemistry</button><button data-audit-domain="Biology">Biology</button><button data-audit-domain="Finance / numbers">Finance</button><button data-audit-domain="Calendar">Calendar</button></div>
+<div class="audit-examples"><span>QUICK TESTS</span><button data-audit-example="Energy consumed equals energy released in a closed system.">⚡ Physics check</button><button data-audit-example="A balanced chemical equation has equal numbers of each type of atom on both sides.">⚗ Chem balance</button><button data-audit-example="Every year has exactly 365 days.">📅 Date trap</button><button data-audit-example="All bacteria are harmful to humans.">🧬 Bio myth</button></div>
+<div class="audit-actions"><button class="primary-btn" id="auditRun">Run local review ↗</button><button class="secondary-btn" id="auditClear">Clear</button></div>
+<p class="subtle">This first audit pass is local text analysis only. Live source checks, deterministic science engines and independent AI review are not connected.</p>
+</div>
+<div class="audit-side">
+<div class="prism-card glass"><span class="mini-kicker">CONCEPT MAP</span><div class="prism-visual" aria-label="Decorative network visualization"><i></i><i></i><i></i><i></i><i></i><b>◇</b></div><h3>Neural Prism</h3><p>Visual concept mapping is planned. This preview is decorative, not an analysis engine.</p></div>
+<div class="archive-card glass"><span class="mini-kicker">PERSONAL AUDIT ARCHIVE</span><h3>Saved reviews</h3><input id="auditArchiveSearch" placeholder="Search saved claims…"><div id="auditArchiveList"></div><small>Saved locally on this device only.</small></div>
+</div>
+</div>
+<div id="auditOutput" class="audit-output" aria-live="polite"></div>
+<div class="audit-footer-note"><b>Honest result policy:</b> SAMJHO will not call a claim verified just because a model agrees. This local version does not fetch live sources, verify quotations, or calculate a reliable truth probability.</div>
+</section>
+\n<section class="view" id="trustView">
 <div class="workspace-head"><div><div class="eyebrow">✦ TRUST & SAFETY CENTER</div><h1>Pause. Check.<br><em>Know more.</em></h1><p>Review suspicious messages, organise evidence and prepare deeper research in one clarity workspace.</p></div><span class="beta-pill">LOCAL ANALYSIS</span></div>
 <div class="trust-stats"><div class="trust-stat glass"><span>01</span><b>Message audit</b><small>Pattern-based warning signals</small></div><div class="trust-stat glass"><span>02</span><b>Evidence notes</b><small>Keep context and source notes</small></div><div class="trust-stat glass"><span>03</span><b>Batch review</b><small>Review multiple messages</small></div></div>
 <div class="trust-grid">
@@ -57,5 +83,5 @@
 </div>
 <div class="toast" id="toast" role="status"></div>
 <div class="modal-backdrop" id="modal" hidden><div class="modal glass"><button class="modal-close" id="modalClose">×</button><span class="mini-kicker">QUICK TOOL</span><h2 id="modalTitle">Tool</h2><p id="modalDesc"></p><textarea id="toolInput" placeholder="Type or paste something here…"></textarea><button class="primary-btn" id="toolRun">Continue ↗</button><div id="toolOutput" class="tool-output"></div><small class="subtle">This is a local demo. Always verify important information with trusted sources.</small></div></div>
-<script src="app.js"></script><script src="trust-center.js"></script>
+<script src="app.js"></script><script src="trust-center.js"></script><script src="audit-firewall.js"></script>
 </body></html>
