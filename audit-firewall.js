@@ -136,8 +136,8 @@
     if (/\d/.test(s)) hits.push('Check units, dates, context and the calculation independently.');
     return hits;
   };
-  const reportFor = (claim, index, style) => {
-    const domain = classify(claim);
+  const reportFor = (claim, index, style, selectedDomain) => {
+    const domain = selectedDomain && selectedDomain !== 'auto' ? selectedDomain : classify(claim);
     const signals = warningSignals(claim);
     const numericCheck = checkNumericEquation(claim);
     const chemistryCheck = domain === 'Chemistry' ? checkChemicalEquation(claim) : null;
@@ -200,8 +200,7 @@
     if (raw.length > 3000) { $('#toast').textContent = 'Limit 3000 characters hai.'; $('#toast').classList.add('show'); return; }
     const claims = splitClaims(raw);
     const reports = claims.map((c, i) => {
-      const r = reportFor(c, i, state.style);
-      if (state.domain !== 'auto') r.domain = state.domain;
+      const r = reportFor(c, i, state.style, state.domain);
       return r;
     });
     state.last = reports;
