@@ -156,7 +156,7 @@ The recording shows the TFVE v6.5.0 mobile web interface. This inventory records
 |---|---|
 | Claim Audit navigation and responsive workspace | Implemented in prototype; browser/device QA still required |
 | Forensic / Easy / Debate / Brief styles | Implemented as local report framing |
-| Domain selector and sample prompts | Implemented as local labels and examples; not domain-specific proof engines |
+| Domain selector and sample prompts | Implemented as local labels and examples; not domain-specific proof engines |\n| Simple arithmetic equality checker | Implemented for numeric expressions using +, −, ×, ÷ and parentheses; checks only arithmetic equality, not units or wider claims |
 | Paragraph-to-claim splitting | Implemented, capped at 20 segments |
 | Six-part structured review | Implemented as a transparent local review template |
 | Saved audit archive | Implemented with device-local browser storage |
