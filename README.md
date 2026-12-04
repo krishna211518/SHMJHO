@@ -19,3 +19,11 @@ In repository Settings → Pages, select **Deploy from a branch**, choose **main
 
 ## Important
 This is a front-end prototype. It does not yet connect to a live AI model, live web research, OCR or document parsing. Never put a private API key in browser JavaScript or commit one to this repository. A secure backend/API proxy is required before enabling real AI features.
+
+
+## SAMJHO Trust & Safety update
+- Trust & Safety Center with local message-pattern review.
+- Warning indicators for urgency, credential/payment requests, impersonation language, prizes and links.
+- Evidence notes stored locally in the browser, with delete controls.
+- Batch message review for manual triage.
+- Limitations: no live fact-checking, link inspection, sender verification, OCR or AI backend is connected.
