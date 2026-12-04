@@ -174,3 +174,8 @@ The current Claim Audit must be described as a **local review prototype**, not a
 ## 8. Local chemistry checker scope
 
 The Claim Audit prototype includes a conservative chemical-equation atom counter. It supports simple neutral formulas with element symbols, integer subscripts, and parenthesized groups, then compares total atom counts on the left and right sides. It reports balanced, unbalanced, or not checked. It does not support ionic charges, hydrates, complex notation, or reaction feasibility. A matching atom count is not proof that a reaction is chemically valid. This remains a local deterministic check, not live research or expert review.
+
+
+## 9. Voice conversation
+
+The assistant UI includes a browser voice-conversation preview. Where supported, browser SpeechRecognition captures one utterance, the local assistant demo generates a response, SpeechSynthesis speaks it, and recognition resumes after speech ends to avoid listening to its own voice. A stop control cancels both. This is turn-taking browser speech, not a connected live AI voice model or full-duplex realtime conversation. A secure backend and realtime voice service are required before claiming live AI voice capability. Browser support and microphone permissions vary; validate on HTTPS across target devices.
