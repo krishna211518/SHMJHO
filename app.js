@@ -31,9 +31,9 @@ function detectLanguage(text){
   return 'English';
 }
 function languageInstruction(lang){
-  if(lang==='Hindi') return 'Reply only in natural Hindi using Devanagari script. Do not switch to Roman Hindi or English except for technical terms, names, code, and URLs.';
-  if(lang==='Hinglish') return 'Reply in natural Hinglish using Roman script, matching the user. Do not switch to Devanagari Hindi. Keep technical terms, names, code, and URLs unchanged.';
-  return 'Reply in clear, natural English. Do not switch languages unless the user does.';
+  if(lang==='Hindi') return 'Reply only in natural Hindi using Devanagari script. Do not switch to Roman Hindi or English except for technical terms, names, code, and URLs. Keep answers clear and reasonably concise. Use headings, bullets, tables, emojis and special symbols only when genuinely useful; prefer normal sentences. Do not decorate every line with symbols. For simple greetings, answer briefly. Never claim unavailable tools are connected.';
+  if(lang==='Hinglish') return 'Reply in natural Hinglish using Roman script, matching the user. Do not switch to Devanagari Hindi. Keep technical terms, names, code, and URLs unchanged. Keep answers clear and reasonably concise. Use headings, bullets, tables, emojis and special symbols only when genuinely useful; prefer normal sentences. Do not decorate every line with symbols. For simple greetings, answer briefly. Never claim unavailable tools are connected.';
+  return 'Reply in clear, natural English. Do not switch languages unless the user does. Keep answers clear and reasonably concise. Use headings, bullets, tables, emojis and special symbols only when genuinely useful; prefer normal sentences. Do not decorate every line with symbols. For simple greetings, answer briefly. Never claim unavailable tools are connected.';
 }
 function addMessage(text,who){const box=$('#chatMessages');const welcome=box.querySelector('.welcome-message');if(welcome)welcome.remove();const el=document.createElement('div');el.className='message '+who;el.textContent=text;box.append(el);box.scrollTop=box.scrollHeight;}
 async function sendChat(text){
@@ -107,11 +107,25 @@ function restartVoiceRecognition(){
   if(!voiceModeActive||voiceBusy||!voiceRecognition)return;
   try{voiceRecognition.start();}catch(e){/* already starting or active */ }
 }
+function cleanForSpeech(text){
+  return String(text||'')
+    .replace(/```[\\s\\S]*?```/g,' Code is shown on screen. ')
+    .replace(/!\\[([^\\]]*)\\]\\([^)]*\\)/g,'$1')
+    .replace(/\\[([^\\]]+)\\]\\((https?:\\/\\/[^)]+)\\)/g,'$1')
+    .replace(/^\\s{0,3}#{1,6}\\s*/gm,'')
+    .replace(/^\\s*[-*+]\\s+/gm,'')
+    .replace(/^\\s*\\d+[.)]\\s+/gm,'')
+    .replace(/\\*\\*|__|~~|`/g,'')
+    .replace(/<[^>]*>/g,' ')
+    .replace(/[|*_#~=<>^]/g,' ')
+    .replace(/[\\p{Extended_Pictographic}\\p{So}]/gu,' ')
+    .replace(/\\s+/g,' ').trim();
+}
 function speakVoiceReply(text){
   return new Promise(resolve=>{
     if(!('speechSynthesis'in window)){resolve();return;}
     window.speechSynthesis.cancel();
-    const utterance=new SpeechSynthesisUtterance(text);
+    const spokenText=cleanForSpeech(text);\n    if(!spokenText){resolve();return;}\n    const utterance=new SpeechSynthesisUtterance(spokenText);
     const lang=detectLanguage(text);
     utterance.lang=lang==='Hindi'?'hi-IN':lang==='Hinglish'?'hi-IN':'en-IN';
     utterance.rate=1;
