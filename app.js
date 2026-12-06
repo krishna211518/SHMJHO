@@ -8,8 +8,47 @@ $('#orbAsk').addEventListener('click',()=>showView('assistant'));
 $('#newChat').addEventListener('click',()=>{showView('assistant');$('#chatMessages').innerHTML='<div class="welcome-message"><div class="welcome-orb">✳</div><h2>Fresh start. Clear mind.</h2><p>What would you like to understand today?</p></div>';});
 $('#historyBtn').addEventListener('click',()=>toast('Chat history will be available when local history is added.'));
 function addMessage(text,who){const box=$('#chatMessages');const welcome=box.querySelector('.welcome-message');if(welcome)welcome.remove();const el=document.createElement('div');el.className='message '+who;el.textContent=text;box.append(el);box.scrollTop=box.scrollHeight;}
-function demoReply(q){const s=q.toLowerCase();if(/scam|suspicious|trust|message|otp|link|fraud/.test(s))return 'Let’s check it carefully.\n\n• Be cautious of urgent threats or prizes that demand quick action.\n• Never share an OTP, password or banking PIN.\n• Check the sender using an official website or app — not the link in the message.\n• Unexpected links and requests for payment are warning signs.\n\nI can help assess the wording, but this demo cannot verify a sender or link in real time. Don’t paste private details.';if(/study|homework|school|topic|explain|concept|interest|science|math/.test(s))return 'Let’s break it into smaller parts.\n\n1. Start with the main idea — what is it about?\n2. Connect it to a simple everyday example.\n3. Learn the important terms one by one.\n4. Try explaining it in your own words.\n\nThis is a demo response. Once the secure AI service is connected, I’ll be able to explain your exact topic and adapt the detail to your level.';if(/bill|notice|document|form|electricity/.test(s))return 'I can help you understand it in plain language.\n\nFor now, this version does not read document contents with AI. You can open Document Desk to select a file locally. Avoid sharing account numbers, addresses, or other sensitive details.\n\nA future secure document reader will summarise key points, dates, amounts and next steps.';if(/translate|meaning|hindi|english/.test(s))return 'I can help prepare a translation. Please include the text and tell me the target language. This demo does not yet use a live translation engine, so verify important legal or official translations.';return 'Thanks for asking. I’m currently running in demo mode, so I can show the workflow but can’t generate a live AI answer yet.\n\nThe secure AI connection is a next step. For now, try the Study Helper, Document Desk or Message Check to explore the interface.';}
-function sendChat(text){const q=(text||'').trim();if(!q)return;addMessage(q,'user');$('#chatInput').value='';setTimeout(()=>addMessage(demoReply(q),'assistant'),350);}
+// Multilingual response pipeline. Live replies require the secure backend endpoint below.
+const AI_ENDPOINT = window.SAMJHO_CONFIG?.AI_ENDPOINT || '/api/chat';
+const conversation = [];
+function detectLanguage(text){
+  const s=(text||'').trim();
+  if(/[\\u0900-\\u097F]/.test(s)) return 'Hindi';
+  const words=s.toLowerCase().match(/[a-z]+/g)||[];
+  const hindiSignals=['hai','hain','ho','ka','ki','ke','kya','kyun','kaise','batao','samjhao','mujhe','mera','meri','bhai','aur','nahi','nahin','karna','karo','chahiye','mein','me','acha','accha','theek'];
+  const hits=words.filter(w=>hindiSignals.includes(w)).length;
+  if(hits>=1) return 'Hinglish';
+  if(!s) return 'English';
+  return 'English';
+}
+function languageInstruction(lang){
+  return lang==='Hindi'?'Reply in natural Hindi using Devanagari script.':
+    lang==='Hinglish'?'Reply in natural Hinglish using Roman script.':
+    'Reply in clear, natural English.';
+}
+function addMessage(text,who){const box=$('#chatMessages');const welcome=box.querySelector('.welcome-message');if(welcome)welcome.remove();const el=document.createElement('div');el.className='message '+who;el.textContent=text;box.append(el);box.scrollTop=box.scrollHeight;}
+async function sendChat(text){
+  const q=(text||'').trim();if(!q)return;
+  const lang=detectLanguage(q);
+  addMessage(q,'user');$('#chatInput').value='';
+  const pending=document.createElement('div');pending.className='message assistant';pending.textContent='Thinking…';pending.id='aiPending';$('#chatMessages').append(pending);
+  conversation.push({role:'user',content:q});
+  try{
+    const response=await fetch(AI_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q,language:lang,language_instruction:languageInstruction(lang),history:conversation.slice(-12)})});
+    if(!response.ok) throw new Error('AI service returned HTTP '+response.status);
+    const data=await response.json();
+    const answer=(data.reply||data.answer||data.message||'').trim();
+    if(!answer) throw new Error('The AI service returned an empty response.');
+    pending.remove();addMessage(answer,'assistant');conversation.push({role:'assistant',content:answer});
+    if(conversation.length>24)conversation.splice(0,conversation.length-24);
+  }catch(err){
+    pending.remove();
+    conversation.pop();
+    addMessage('I could not connect to the AI service right now. Please check your internet connection or try again later. Your message has not been answered by a demo response.','assistant');
+    console.error('SAMJHO AI connection error:',err);
+    toast('AI connection failed. Please try again.');
+  }
+}
 $('#chatSend').addEventListener('click',()=>sendChat($('#chatInput').value));
 $('#chatInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat(e.target.value)}});
 $$('[data-chat]').forEach(b=>b.addEventListener('click',()=>sendChat(b.dataset.chat)));
@@ -26,7 +65,14 @@ $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')$('#modal').hi
 $('#toolRun').addEventListener('click',()=>{const val=$('#toolInput').value.trim();if(!val){toast('Pehle kuch text likho.');return;}let extra=toolInfo[activeTool][2];if(activeTool==='verify')extra+='\n\nSafety check: never share OTPs, passwords or payment PINs. Do not open unexpected links.';$('#toolOutput').textContent=extra;});
 $('#fileInput').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const out=$('#fileResult');out.hidden=false;out.textContent='✓ Selected: '+f.name+' · '+(f.size<1024*1024?(f.size/1024).toFixed(1)+' KB':(f.size/1024/1024).toFixed(2)+' MB')+'\nLocal preview only — AI document reading is not connected yet.';});
 $('#researchSave').addEventListener('click',()=>{const q=$('#researchPrompt').value.trim();if(!q){toast('Research question likho.');return;}$('#researchResult').textContent='Saved in this page for this session: “'+q+'” — live source research will be connected in a future version.';$('#researchResult').className='tool-output';});
-function voiceInto(target){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast('Voice input is not supported in this browser. Try Chrome.');return;}const r=new SR();r.lang='en-IN';r.interimResults=false;r.onresult=e=>{target.value+=(target.value?' ':'')+e.results[0][0].transcript;target.focus()};r.onerror=()=>toast('Voice input could not start. Check microphone permission.');r.start();toast('Listening… speak now.');}
+function voiceInto(target){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){toast('Voice input is not supported in this browser. Try Chrome.');return;}
+  const r=new SR();r.lang=(navigator.language||'').toLowerCase().startsWith('hi')?'hi-IN':'en-IN';r.interimResults=false;r.continuous=false;
+  r.onresult=e=>{target.value+=(target.value?' ':'')+e.results[0][0].transcript;target.focus();};
+  r.onerror=()=>toast('Voice input could not start. Check microphone permission.');
+  r.start();toast('Listening… speak in Hindi or English. Hinglish may be recognised depending on your browser.');
+}
 $('#homeMic').addEventListener('click',()=>voiceInto($('#homePrompt')));
 $('#chatMic').addEventListener('click',()=>voiceInto($('#chatInput')));
 let deferredPrompt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;$('#installBtn').hidden=false;});
