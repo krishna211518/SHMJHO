@@ -27,3 +27,9 @@ This is a front-end prototype. It does not yet connect to a live AI model, live 
 - Evidence notes stored locally in the browser, with delete controls.
 - Batch message review for manual triage.
 - Limitations: no live fact-checking, link inspection, sender verification, OCR or AI backend is connected.
+
+
+## Language behavior
+- Product language rules are documented in `LANGUAGE_POLICY.md`.
+- The policy is ready to be added to the secure AI backend prompt when live AI is connected.
+- The current frontend remains a demo and cannot enforce model-level language switching until that backend is connected.
