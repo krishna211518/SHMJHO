@@ -109,17 +109,18 @@ function restartVoiceRecognition(){
 }
 function cleanForSpeech(text){
   return String(text||'')
-    .replace(/```[\\s\\S]*?```/g,' Code is shown on screen. ')
-    .replace(/!\\[([^\\]]*)\\]\\([^)]*\\)/g,'$1')
-    .replace(/\\[([^\\]]+)\\]\\((https?:\\/\\/[^)]+)\\)/g,'$1')
-    .replace(/^\\s{0,3}#{1,6}\\s*/gm,'')
-    .replace(/^\\s*[-*+]\\s+/gm,'')
-    .replace(/^\\s*\\d+[.)]\\s+/gm,'')
-    .replace(/\\*\\*|__|~~|`/g,'')
+    .replace(/```[\s\S]*?```/g,' Code is shown on screen. ')
+    .replace(/!\[([^\]]*)\]\([^)]*\)/g,'$1')
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g,'$1')
+    .replace(/^\s{0,3}#{1,6}\s*/gm,'')
+    .replace(/^\s*[-*+]\s+/gm,'')
+    .replace(/^\s*\d+[.)]\s+/gm,'')
+    .replace(/\*\*|__|~~|`/g,'')
     .replace(/<[^>]*>/g,' ')
     .replace(/[|*_#~=<>^]/g,' ')
-    .replace(/[\\p{Extended_Pictographic}\\p{So}]/gu,' ')
-    .replace(/\\s+/g,' ').trim();
+    .replace(/[\p{Extended_Pictographic}\p{So}\uFE0F]/gu,' ')
+    .replace(/(?:\(|\[|:)\s*(?:slightly\s+)?(?:smiling|grinning|beaming)?\s*(?:face|smile|emoji)\s*(?:\)|\]|:)/gi,' ')
+    .replace(/\s+/g,' ').trim();
 }
 function speakVoiceReply(text){
   return new Promise(resolve=>{
