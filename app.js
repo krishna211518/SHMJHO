@@ -42,20 +42,26 @@ async function sendChat(text){
   addMessage(q,'user');$('#chatInput').value='';
   const pending=document.createElement('div');pending.className='message assistant';pending.textContent='Thinking…';pending.id='aiPending';$('#chatMessages').append(pending);
   conversation.push({role:'user',content:q});
+  let answer='';
   try{
     const response=await fetch(AI_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q,language:lang,language_instruction:languageInstruction(lang),history:conversation.slice(-12)})});
     const data=await response.json().catch(()=>({}));
     if(!response.ok) throw new Error(data.error||('AI service returned HTTP '+response.status));
-    const answer=(data.reply||data.answer||data.message||'').trim();
+    answer=(data.reply||data.answer||data.message||'').trim();
     if(!answer) throw new Error('The AI service returned an empty response.');
     pending.remove();addMessage(answer,'assistant');conversation.push({role:'assistant',content:answer});
     if(conversation.length>24)conversation.splice(0,conversation.length-24);
+    if(voiceModeActive) await speakVoiceReply(answer);
   }catch(err){
     pending.remove();
     conversation.pop();
-    addMessage('AI connection issue: '+(err.message||'Please check the backend URL and try again.')+' Your message has not been answered by a demo response.','assistant');
+    const msg='AI connection issue: '+(err.message||'Please check the backend URL and try again.')+' Your message has not been answered by a demo response.';
+    addMessage(msg,'assistant');
+    if(voiceModeActive) await speakVoiceReply(msg);
     console.error('SAMJHO AI connection error:',err);
     toast('AI connection failed. Please try again.');
+  }finally{
+    if(voiceModeActive){voiceBusy=false;restartVoiceRecognition();}
   }
 }
 $('#chatSend').addEventListener('click',()=>sendChat($('#chatInput').value));
@@ -92,13 +98,63 @@ $('#toolRun').addEventListener('click',()=>{
 });
 $('#fileInput').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const out=$('#fileResult');out.hidden=false;out.textContent='✓ Selected: '+f.name+' · '+(f.size<1024*1024?(f.size/1024).toFixed(1)+' KB':(f.size/1024/1024).toFixed(2)+' MB')+'\nLocal preview only — AI document reading is not connected yet.';});
 $('#researchSave').addEventListener('click',()=>{const q=$('#researchPrompt').value.trim();if(!q){toast('Research question likho.');return;}$('#researchResult').textContent='Saved in this page for this session: “'+q+'” — live source research will be connected in a future version.';$('#researchResult').className='tool-output';});
+// Continuous voice conversation: listen, pause while SAMJHO speaks, then listen again.
+let voiceModeActive=false,voiceBusy=false,voiceRecognition=null,voiceTarget=null;
+function setVoiceButtons(){
+  ['homeMic','chatMic'].forEach(id=>{const el=$('#'+id);if(!el)return;el.textContent=voiceModeActive?'■':'🎙';el.title=voiceModeActive?'Stop continuous voice':'Start continuous voice';el.classList.toggle('voice-active',voiceModeActive);});
+}
+function restartVoiceRecognition(){
+  if(!voiceModeActive||voiceBusy||!voiceRecognition)return;
+  try{voiceRecognition.start();}catch(e){/* already starting or active */ }
+}
+function speakVoiceReply(text){
+  return new Promise(resolve=>{
+    if(!('speechSynthesis'in window)){resolve();return;}
+    window.speechSynthesis.cancel();
+    const utterance=new SpeechSynthesisUtterance(text);
+    const lang=detectLanguage(text);
+    utterance.lang=lang==='Hindi'?'hi-IN':lang==='Hinglish'?'hi-IN':'en-IN';
+    utterance.rate=1;
+    utterance.onend=()=>resolve();
+    utterance.onerror=()=>resolve();
+    window.speechSynthesis.speak(utterance);
+  });
+}
+function stopContinuousVoice(){
+  voiceModeActive=false;voiceBusy=false;
+  if(voiceRecognition){voiceRecognition.onend=null;try{voiceRecognition.stop();}catch(e){}voiceRecognition=null;}
+  if('speechSynthesis'in window)window.speechSynthesis.cancel();
+  setVoiceButtons();toast('Voice mode stopped.');
+}
 function voiceInto(target){
+  if(voiceModeActive){stopContinuousVoice();return;}
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){toast('Voice input is not supported in this browser. Try Chrome.');return;}
-  const r=new SR();r.lang=(navigator.language||'').toLowerCase().startsWith('hi')?'hi-IN':'en-IN';r.interimResults=false;r.continuous=false;
-  r.onresult=e=>{target.value+=(target.value?' ':'')+e.results[0][0].transcript;target.focus();};
-  r.onerror=()=>toast('Voice input could not start. Check microphone permission.');
-  r.start();toast('Listening… speak in Hindi or English. Hinglish may be recognised depending on your browser.');
+  if(!SR){toast('Continuous voice is not supported here. Try Chrome.');return;}
+  voiceTarget=target;
+  voiceRecognition=new SR();
+  voiceRecognition.lang=(navigator.language||'').toLowerCase().startsWith('hi')?'hi-IN':'en-IN';
+  voiceRecognition.interimResults=true;
+  voiceRecognition.continuous=true;
+  voiceModeActive=true;voiceBusy=false;setVoiceButtons();
+  voiceRecognition.onresult=async e=>{
+    let finalText='';
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      if(e.results[i].isFinal)finalText+=e.results[i][0].transcript+' ';
+    }
+    if(!finalText.trim()||voiceBusy)return;
+    const spoken=finalText.trim();
+    voiceBusy=true;
+    try{voiceRecognition.stop();}catch(err){}
+    if(voiceTarget===$('#homePrompt'))showView('assistant');
+    await sendChat(spoken);
+  };
+  voiceRecognition.onerror=e=>{
+    if(e.error==='not-allowed'||e.error==='service-not-allowed'){toast('Microphone permission allow karo, phir dobara start karo.');stopContinuousVoice();}
+    else if(e.error!=='no-speech'&&e.error!=='aborted')toast('Voice input issue: '+e.error);
+  };
+  voiceRecognition.onend=()=>{if(voiceModeActive&&!voiceBusy){setTimeout(restartVoiceRecognition,350);}};
+  try{voiceRecognition.start();toast('Continuous voice ON. Bolo — jawab ke baad listening resume hogi.');}
+  catch(e){stopContinuousVoice();toast('Microphone start nahi ho paya.');}
 }
 $('#homeMic').addEventListener('click',()=>voiceInto($('#homePrompt')));
 $('#chatMic').addEventListener('click',()=>voiceInto($('#chatInput')));
