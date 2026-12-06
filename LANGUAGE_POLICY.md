@@ -22,3 +22,10 @@ At the beginning of every response, determine the language and script of the use
 
 ## Important implementation note
 This policy is the product specification for the AI layer. The current SAMJHO repository is a front-end demo and does not yet connect to a live AI model. The policy must also be included in the secure backend's system/developer instructions when the AI service is connected. Do not expose API keys in browser code.
+
+## Runtime integration requirements
+- The browser detects Devanagari Hindi, common Roman-Hindi/Hinglish signals, and English as a lightweight hint; the backend must independently follow the latest meaningful message.
+- The backend receives recent conversation turns so replies can use relevant context.
+- Voice input uses browser speech recognition with Hindi or English locale hints. Hinglish is not a universally supported speech locale; recognition depends on the browser/device.
+- If the AI endpoint or provider fails, show a clear error. Never silently substitute a demo answer.
+- API credentials must remain in backend secrets and must never be placed in frontend JavaScript.
