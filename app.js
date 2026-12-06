@@ -13,18 +13,27 @@ const AI_ENDPOINT = window.SAMJHO_CONFIG?.AI_ENDPOINT || '/api/chat';
 const conversation = [];
 function detectLanguage(text){
   const s=(text||'').trim();
-  if(/[\\u0900-\\u097F]/.test(s)) return 'Hindi';
-  const words=s.toLowerCase().match(/[a-z]+/g)||[];
-  const hindiSignals=['hai','hain','ho','ka','ki','ke','kya','kyun','kaise','batao','samjhao','mujhe','mera','meri','bhai','aur','nahi','nahin','karna','karo','chahiye','mein','me','acha','accha','theek'];
-  const hits=words.filter(w=>hindiSignals.includes(w)).length;
-  if(hits>=1) return 'Hinglish';
   if(!s) return 'English';
+  // Detect script first so Hindi typed in Devanagari is never mistaken for Hinglish.
+  const devanagari=(s.match(/[\\u0900-\\u097F]/g)||[]).length;
+  const latin=(s.match(/[A-Za-z]/g)||[]).length;
+  if(devanagari>0 && devanagari>=latin*0.35) return 'Hindi';
+  const words=s.toLowerCase().match(/[a-z]+/g)||[];
+  const hindiSignals=new Set([
+    'hai','hain','ho','tha','thi','the','ka','ki','ke','ko','kya','kyun','kaise',
+    'batao','samjhao','mujhe','mera','meri','mere','bhai','aur','nahi','nahin',
+    'karna','karo','chahiye','mein','me','acha','accha','theek','iska','uska',
+    'tum','aap','apka','apni','wala','wali','liye','par','se','ye','woh'
+  ]);
+  const hits=words.filter(w=>hindiSignals.has(w)).length;
+  const ratio=hits/Math.max(words.length,1);
+  if(hits>=2 || (hits===1 && words.length<=4) || (hits>=1 && ratio>=0.18)) return 'Hinglish';
   return 'English';
 }
 function languageInstruction(lang){
-  return lang==='Hindi'?'Reply in natural Hindi using Devanagari script.':
-    lang==='Hinglish'?'Reply in natural Hinglish using Roman script.':
-    'Reply in clear, natural English.';
+  if(lang==='Hindi') return 'Reply only in natural Hindi using Devanagari script. Do not switch to Roman Hindi or English except for technical terms, names, code, and URLs.';
+  if(lang==='Hinglish') return 'Reply in natural Hinglish using Roman script, matching the user. Do not switch to Devanagari Hindi. Keep technical terms, names, code, and URLs unchanged.';
+  return 'Reply in clear, natural English. Do not switch languages unless the user does.';
 }
 function addMessage(text,who){const box=$('#chatMessages');const welcome=box.querySelector('.welcome-message');if(welcome)welcome.remove();const el=document.createElement('div');el.className='message '+who;el.textContent=text;box.append(el);box.scrollTop=box.scrollHeight;}
 async function sendChat(text){
