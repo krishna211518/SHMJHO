@@ -5,7 +5,7 @@ function showView(name){Object.values(views).forEach(v=>v.classList.remove('acti
 $$('[data-view]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
 $('#menuBtn').addEventListener('click',()=>$('#sidebar').classList.toggle('open'));
 $('#orbAsk').addEventListener('click',()=>showView('assistant'));
-$('#newChat').addEventListener('click',()=>{showView('assistant');$('#chatMessages').innerHTML='<div class="welcome-message"><div class="welcome-orb">✳</div><h2>Fresh start. Clear mind.</h2><p>What would you like to understand today?</p></div>';});
+$('#newChat').addEventListener('click',()=>{conversation.length=0;showView('assistant');$('#chatMessages').innerHTML='<div class="welcome-message"><div class="welcome-orb">✳</div><h2>Fresh start. Clear mind.</h2><p>What would you like to understand today?</p></div>';});
 $('#historyBtn').addEventListener('click',()=>toast('Chat history will be available when local history is added.'));
 function addMessage(text,who){const box=$('#chatMessages');const welcome=box.querySelector('.welcome-message');if(welcome)welcome.remove();const el=document.createElement('div');el.className='message '+who;el.textContent=text;box.append(el);box.scrollTop=box.scrollHeight;}
 // Multilingual response pipeline. Live replies require the secure backend endpoint below.
@@ -35,8 +35,8 @@ async function sendChat(text){
   conversation.push({role:'user',content:q});
   try{
     const response=await fetch(AI_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q,language:lang,language_instruction:languageInstruction(lang),history:conversation.slice(-12)})});
-    if(!response.ok) throw new Error('AI service returned HTTP '+response.status);
-    const data=await response.json();
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok) throw new Error(data.error||('AI service returned HTTP '+response.status));
     const answer=(data.reply||data.answer||data.message||'').trim();
     if(!answer) throw new Error('The AI service returned an empty response.');
     pending.remove();addMessage(answer,'assistant');conversation.push({role:'assistant',content:answer});
@@ -44,7 +44,7 @@ async function sendChat(text){
   }catch(err){
     pending.remove();
     conversation.pop();
-    addMessage('I could not connect to the AI service right now. Please check your internet connection or try again later. Your message has not been answered by a demo response.','assistant');
+    addMessage('AI connection issue: '+(err.message||'Please check the backend URL and try again.')+' Your message has not been answered by a demo response.','assistant');
     console.error('SAMJHO AI connection error:',err);
     toast('AI connection failed. Please try again.');
   }
