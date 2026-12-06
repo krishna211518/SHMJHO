@@ -71,7 +71,25 @@ $$('[data-tool]').forEach(b=>b.addEventListener('click',()=>openTool(b.dataset.t
 function openTool(k){activeTool=k;$('#modalTitle').textContent=toolInfo[k][0];$('#modalDesc').textContent=toolInfo[k][1];$('#toolInput').value='';$('#toolOutput').textContent='';$('#modal').hidden=false;}
 $('#modalClose').addEventListener('click',()=>$('#modal').hidden=true);
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')$('#modal').hidden=true});
-$('#toolRun').addEventListener('click',()=>{const val=$('#toolInput').value.trim();if(!val){toast('Pehle kuch text likho.');return;}let extra=toolInfo[activeTool][2];if(activeTool==='verify')extra+='\n\nSafety check: never share OTPs, passwords or payment PINs. Do not open unexpected links.';$('#toolOutput').textContent=extra;});
+$('#toolRun').addEventListener('click',()=>{
+  const val=$('#toolInput').value.trim();
+  if(!val){toast('Pehle kuch text likho.');return;}
+  if(activeTool==='translate'){
+    $('#modal').hidden=true;
+    showView('assistant');
+    sendChat('Translate the following text into clear, natural English. Preserve its meaning and tone. If it is already English, explain that.\\n\\n'+val);
+    return;
+  }
+  if(activeTool==='study'){
+    $('#modal').hidden=true;
+    showView('assistant');
+    sendChat('Act as a friendly study tutor. Explain this topic in simple steps, give one easy example, then list the key points.\\n\\n'+val);
+    return;
+  }
+  let extra=toolInfo[activeTool][2];
+  if(activeTool==='verify')extra+='\\n\\nSafety check: never share OTPs, passwords or payment PINs. Do not open unexpected links.';
+  $('#toolOutput').textContent=extra;
+});
 $('#fileInput').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const out=$('#fileResult');out.hidden=false;out.textContent='✓ Selected: '+f.name+' · '+(f.size<1024*1024?(f.size/1024).toFixed(1)+' KB':(f.size/1024/1024).toFixed(2)+' MB')+'\nLocal preview only — AI document reading is not connected yet.';});
 $('#researchSave').addEventListener('click',()=>{const q=$('#researchPrompt').value.trim();if(!q){toast('Research question likho.');return;}$('#researchResult').textContent='Saved in this page for this session: “'+q+'” — live source research will be connected in a future version.';$('#researchResult').className='tool-output';});
 function voiceInto(target){
